@@ -1,7 +1,9 @@
 package com.shiguang.study.data
 
 import java.time.LocalDate
+import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -82,6 +84,14 @@ object Rules {
         state.logs.filter { it.date == today && it.type == "focus" }.sumOf { it.minutes ?: 0.0 }
 
     fun focusPoints(minutes: Int): Int = min(minutes, FOCUS_POINT_CAP)
+
+    /** Seconds left on the focus timer, measured against the wall clock while it runs. */
+    fun remainingSeconds(timer: TimerState, nowMillis: Long = System.currentTimeMillis()): Double =
+        if (timer.running && timer.end != null) {
+            max(0.0, ceil((timer.end - nowMillis) / 1000.0))
+        } else {
+            timer.remaining
+        }
 
     fun petLevel(growth: Double): Int = floor(growth / 50).toInt() + 1
 

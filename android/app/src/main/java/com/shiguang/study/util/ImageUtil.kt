@@ -42,6 +42,15 @@ object ImageUtil {
         return out.toByteArray()
     }
 
+    /** Composites onto white so transparent PNG areas do not turn black once encoded as JPEG. */
+    fun onWhite(bitmap: Bitmap): Bitmap {
+        val flat = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(flat)
+        canvas.drawColor(android.graphics.Color.WHITE)
+        canvas.drawBitmap(bitmap, 0f, 0f, null)
+        return flat
+    }
+
     fun toDataUrl(jpeg: ByteArray): String =
         "data:image/jpeg;base64," + Base64.encodeToString(jpeg, Base64.NO_WRAP)
 

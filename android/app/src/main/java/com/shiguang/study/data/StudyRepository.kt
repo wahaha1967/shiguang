@@ -30,6 +30,9 @@ class StudyRepository(context: Context) {
         return state
     }
 
+    /** False until the first write, so demo questions are only seeded on a fresh install. */
+    fun initialized(): Boolean = readPrefs(helper.readableDatabase) != null
+
     fun save(state: StudyState) {
         val old = snapshot ?: load()
         val db = helper.writableDatabase
@@ -75,8 +78,7 @@ class StudyRepository(context: Context) {
         snapshot = state
     }
 
-    fun aiKey(provider: String): String? = helper.readableDatabase
-        .rawQuery("SELECT ciphertext FROM ai_keys WHERE provider = ?", arrayOf(provider))
+    fun aiKey(provider: String): String? = helper.readableDatabase        .rawQuery("SELECT ciphertext FROM ai_keys WHERE provider = ?", arrayOf(provider))
         .use { if (it.moveToFirst()) it.getString(0) else null }
 
     fun saveAiKey(provider: String, ciphertext: String) {
