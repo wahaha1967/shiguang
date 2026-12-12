@@ -63,6 +63,10 @@ fun SettingsScreen(viewModel: StudyViewModel, onOpen: (String) -> Unit) {
     var candidate by remember { mutableStateOf<Pair<String, StudyState>?>(null) }
     var confirmDemo by remember { mutableStateOf(false) }
     var confirmAll by remember { mutableStateOf(false) }
+    var about by remember { mutableStateOf(false) }
+    val versionName = remember {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "—"
+    }
     val demoCount = state.questions.count { it.demo }
 
     fun write(uri: Uri?, produce: () -> String, done: String) {
@@ -198,6 +202,15 @@ fun SettingsScreen(viewModel: StudyViewModel, onOpen: (String) -> Unit) {
                 Text("打开回收站（${state.trash.size} 道）")
             }
         }
+
+        SectionCard("关于") {
+            SettingRow(
+                title = "关于拾光自习室",
+                hint = "版本信息与数据存放说明。",
+                label = "查看",
+                onClick = { about = true },
+            )
+        }
     }
 
     candidate?.let { (fileName, restored) ->
@@ -249,6 +262,21 @@ fun SettingsScreen(viewModel: StudyViewModel, onOpen: (String) -> Unit) {
                 }) { Text("清空全部") }
             },
             dismissButton = { TextButton(onClick = { confirmAll = false }) { Text("取消") } },
+        )
+    }
+
+    if (about) {
+        AlertDialog(
+            onDismissRequest = { about = false },
+            title = { Text("关于拾光自习室") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("版本：$versionName")
+                    Text("运行模式：本机存储 · 自动保存")
+                    Text("学习数据只保存在本机 SQLite 数据库，API 密钥加密存储；换机或重装前请先导出完整备份。")
+                }
+            },
+            confirmButton = { TextButton(onClick = { about = false }) { Text("关闭") } },
         )
     }
 }

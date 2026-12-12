@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,7 +33,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.shiguang.study.data.Dates
 import com.shiguang.study.data.Question
@@ -41,6 +44,7 @@ import com.shiguang.study.ui.EmptyHint
 import com.shiguang.study.ui.PageTitle
 import com.shiguang.study.ui.QuestionSummary
 import com.shiguang.study.ui.StudyViewModel
+import com.shiguang.study.util.PrintUtil
 
 private val STATUS_OPTIONS = listOf("" to "全部状态", "due" to "待复习", "unmastered" to "未掌握", "mastered" to "已掌握")
 private val SORT_OPTIONS = listOf("due" to "复习时间", "newest" to "最新收录", "difficulty" to "难度")
@@ -55,12 +59,15 @@ fun LibraryScreen(
     onOpenTrash: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
     var subject by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
     var sort by remember { mutableStateOf("due") }
     var query by remember { mutableStateOf("") }
     var favoriteOnly by remember { mutableStateOf(false) }
     var pendingTrash by remember { mutableStateOf<Question?>(null) }
+    var printing by remember { mutableStateOf(false) }
+    var printAnswers by remember { mutableStateOf(true) }
 
     val today = Dates.today()
     val visible = state.questions.filter { q ->
@@ -96,8 +103,16 @@ fun LibraryScreen(
             }
         }
         item {
-            OutlinedButton(onClick = onOpenTrash, modifier = Modifier.fillMaxWidth()) {
-                Text("回收站（${state.trash.size}）")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = onOpenTrash, modifier = Modifier.weight(1f)) {
+                    Text("回收站（${state.trash.size}）")
+                }
+                OutlinedButton(
+                    onClick = {
+                        if (visible.isEmpty()) viewModel.say("没有可打印的题目。", error = true) else printing = true
+                    },
+                    modifier = Modifier.weight(1f),
+                ) { Text("打印") }
             }
         }
         item {
@@ -182,6 +197,33 @@ fun LibraryScreen(
                 }) { Text("移入回收站") }
             },
             dismissButton = { TextButton(onClick = { pendingTrash = null }) { Text("取消") } },
+        )
+    }
+
+    if (printing) {
+        AlertDialog(
+            onDismissRequest = { printing = false },
+            title = { Text("打印错题") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("将打印当前筛选的 ${visible.size} 道题目。打印窗口中可选择打印机或另存为 PDF。")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = printAnswers, onCheckedChange = { printAnswers = it })
+                        Text("同时打印答案和错因")
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    printing = false
+                    PrintUtil.printHtml(
+                        context,
+                        "拾光自习室 · 错题整理",
+                        PrintUtil.questionsHtml(visible, today, printAnswers),
+                    )
+                }) { Text("打开打印预览") }
+            },
+            dismissButton = { TextButton(onClick = { printing = false }) { Text("取消") } },
         )
     }
 }

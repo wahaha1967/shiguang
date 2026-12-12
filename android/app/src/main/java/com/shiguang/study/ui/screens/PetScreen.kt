@@ -38,6 +38,12 @@ import com.shiguang.study.ui.SectionCard
 import com.shiguang.study.ui.StatTile
 import com.shiguang.study.ui.StudyViewModel
 
+private val PET_LINES = listOf(
+    "拾拾蹭了蹭你的手：今天也一起进步吧。",
+    "拾拾伸了个懒腰：休息一下，再学一道。",
+    "拾拾带来一片小叶子，送给努力的你。",
+)
+
 @Composable
 fun PetScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsState()
@@ -64,6 +70,10 @@ fun PetScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            OutlinedButton(
+                onClick = { viewModel.say(PET_LINES.random()) },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("和拾拾打招呼") }
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
