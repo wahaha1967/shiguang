@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Star
@@ -49,6 +50,8 @@ fun LibraryScreen(
     viewModel: StudyViewModel,
     onEdit: (String) -> Unit,
     onCreate: () -> Unit,
+    onCapture: () -> Unit,
+    onVariations: (String) -> Unit,
     onOpenTrash: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
@@ -89,7 +92,12 @@ fun LibraryScreen(
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = onCreate, modifier = Modifier.weight(1f)) { Text("记录错题") }
-                OutlinedButton(onClick = onOpenTrash, modifier = Modifier.weight(1f)) { Text("回收站（${state.trash.size}）") }
+                OutlinedButton(onClick = onCapture, modifier = Modifier.weight(1f)) { Text("拍照 / PDF 录题") }
+            }
+        }
+        item {
+            OutlinedButton(onClick = onOpenTrash, modifier = Modifier.fillMaxWidth()) {
+                Text("回收站（${state.trash.size}）")
             }
         }
         item {
@@ -143,6 +151,9 @@ fun LibraryScreen(
                     onClick = { onEdit(question.id) },
                     trailing = {
                         Row {
+                            IconButton(onClick = { onVariations(question.id) }) {
+                                Icon(Icons.Filled.AutoAwesome, contentDescription = "举一反三")
+                            }
                             IconButton(onClick = { viewModel.toggleFavorite(question.id) }) {
                                 Icon(
                                     imageVector = if (question.favorite) Icons.Filled.Star else Icons.Filled.StarBorder,

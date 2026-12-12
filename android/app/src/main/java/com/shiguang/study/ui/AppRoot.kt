@@ -35,7 +35,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.shiguang.study.data.Rules
+import com.shiguang.study.ui.screens.AiSettingsScreen
 import com.shiguang.study.ui.screens.CalendarScreen
+import com.shiguang.study.ui.screens.CaptureScreen
 import com.shiguang.study.ui.screens.FocusScreen
 import com.shiguang.study.ui.screens.HomeScreen
 import com.shiguang.study.ui.screens.LibraryScreen
@@ -46,6 +48,7 @@ import com.shiguang.study.ui.screens.ReviewScreen
 import com.shiguang.study.ui.screens.SettingsScreen
 import com.shiguang.study.ui.screens.StatsScreen
 import com.shiguang.study.ui.screens.TrashScreen
+import com.shiguang.study.ui.screens.VariationsScreen
 import com.shiguang.study.ui.theme.ShiguangTheme
 
 private enum class TopLevel(val route: String, val label: String, val icon: ImageVector) {
@@ -136,6 +139,8 @@ private fun AppScaffold(viewModel: StudyViewModel) {
                     viewModel = viewModel,
                     onEdit = { id -> navController.navigate("editor?id=$id") },
                     onCreate = { navController.navigate("editor") },
+                    onCapture = { navController.navigate("capture") },
+                    onVariations = { id -> navController.navigate("variations?source=$id") },
                     onOpenTrash = { navController.navigate("trash") },
                 )
             }
@@ -179,6 +184,33 @@ private fun AppScaffold(viewModel: StudyViewModel) {
             }
             composable("pet") {
                 PetScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+            }
+            composable("capture") {
+                CaptureScreen(
+                    viewModel = viewModel,
+                    onOpenSettings = { navController.navigate("ai") },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = "variations?source={source}",
+                arguments = listOf(
+                    navArgument("source") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                ),
+            ) { entry ->
+                VariationsScreen(
+                    viewModel = viewModel,
+                    sourceId = entry.arguments?.getString("source"),
+                    onOpenSettings = { navController.navigate("ai") },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable("ai") {
+                AiSettingsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
             }
         }
     }

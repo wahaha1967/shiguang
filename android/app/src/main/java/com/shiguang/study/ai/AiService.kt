@@ -95,7 +95,12 @@ class AiService(private val client: LlmClient = LlmClient()) {
     }
 
     /** Generation and the independent review stay two separate calls; neither may be merged. */
-    suspend fun generateVariants(target: AiTarget, source: Question, level: String): AiSet {
+    suspend fun generateVariants(
+        target: AiTarget,
+        source: Question,
+        level: String,
+        onReview: () -> Unit = {},
+    ): AiSet {
         target.requireKey()
         val generateText = Prompts.generate(level, Prompts.sourceForGenerate(source))
         val withImage = source.image.isNotBlank()
@@ -112,6 +117,7 @@ class AiService(private val client: LlmClient = LlmClient()) {
         )
         val draft = variants(raw, source)
 
+        onReview()
         val reviewPrompt = Prompts.review(level, Prompts.sourceForReview(source), Prompts.draftForReview(draft))
         val checked = client.chat(
             target.base,

@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.shiguang.study.ai.AiSettings
 import com.shiguang.study.data.Backup
 import com.shiguang.study.data.CsvExport
 import com.shiguang.study.data.StudyState
@@ -179,6 +180,15 @@ fun SettingsScreen(viewModel: StudyViewModel, onOpen: (String) -> Unit) {
                 label = "清空全部",
                 danger = true,
                 onClick = { confirmAll = true },
+            )
+        }
+
+        SectionCard("AI 连接设置 · ${AiSettings.providerName(viewModel.aiConfig().provider)}") {
+            SettingRow(
+                title = "拍照 / PDF 录题与举一反三",
+                hint = "识别、出题和答案校核都走所选服务商，可能产生 API 费用；API Key 加密保存在本机。",
+                label = "打开",
+                onClick = { onOpen("ai") },
             )
         }
 
