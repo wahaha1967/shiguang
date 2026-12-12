@@ -271,7 +271,10 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
             val left = Rules.remainingSeconds(timer, now)
             commit { st -> st.copy(timer = st.timer?.copy(running = false, remaining = left, end = null)) }
         } else {
-            commit { st -> st.copy(timer = st.timer?.copy(running = true, end = now + (st.timer.remaining * 1000).toLong())) }
+            commit { st ->
+                val resumed = st.timer ?: throw IllegalArgumentException("本轮专注已结束。")
+                st.copy(timer = resumed.copy(running = true, end = (now + (resumed.remaining * 1000).toLong()).toDouble()))
+            }
         }
     }
 
