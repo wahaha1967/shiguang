@@ -36,7 +36,6 @@ import com.shiguang.study.ui.QuestionSummary
 import com.shiguang.study.ui.SectionCard
 import com.shiguang.study.ui.StudyViewModel
 import java.time.LocalDate
-import java.time.YearMonth
 
 private val WEEKDAYS = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
@@ -44,7 +43,7 @@ private val WEEKDAYS = listOf("周一", "周二", "周三", "周四", "周五", 
 fun CalendarScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsState()
     val today = Dates.today()
-    var month by remember { mutableStateOf(YearMonth.parse(today)) }
+    var month by remember { mutableStateOf(Dates.month(today)) }
     var selected by remember { mutableStateOf(today) }
 
     val planned = remember(state) { state.questions.groupingBy { it.due }.eachCount() }
@@ -77,7 +76,7 @@ fun CalendarScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                     Icon(Icons.Filled.ChevronLeft, contentDescription = "上个月")
                 }
                 TextButton(onClick = {
-                    month = YearMonth.parse(today)
+                    month = Dates.month(today)
                     selected = today
                 }) { Text("今天") }
                 IconButton(onClick = { month = month.plusMonths(1) }) {
