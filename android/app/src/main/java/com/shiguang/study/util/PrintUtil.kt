@@ -4,12 +4,12 @@ import android.content.Context
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
-import android.print.LayoutResultCallback
 import android.print.PageRange
 import android.print.PrintAttributes
 import android.print.PrintDocumentAdapter
+import android.print.PrintDocumentAdapter.LayoutResultCallback
+import android.print.PrintDocumentAdapter.WriteResultCallback
 import android.print.PrintManager
-import android.print.WriteResultCallback
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.shiguang.study.data.Question
