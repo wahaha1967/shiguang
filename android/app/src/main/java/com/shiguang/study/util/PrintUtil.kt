@@ -1,46 +1,36 @@
 package com.shiguang.study.util
 
 import android.content.Context
+import android.os.Bundle
+import android.os.CancellationSignal
+import android.os.ParcelFileDescriptor
+import android.print.LayoutResultCallback
+import android.print.PageRange
 import android.print.PrintAttributes
-import android.print.PrintJob
+import android.print.PrintDocumentAdapter
 import android.print.PrintManager
+import android.print.WriteResultCallback
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.shiguang.study.data.Question
 
 /**
  * Prints or saves HTML as PDF through the system print dialog. The WebView is
- * used only as the print renderer and is discarded once its job settles.
+ * used only as the print renderer and is destroyed once the print framework is
+ * done with its adapter.
  */
 object PrintUtil {
-
-    private val pending = mutableMapOf<String, WebView>()
-    private var listening = false
-
-    private val listener = object : PrintManager.PrintJobStateChangeListener {
-        override fun onPrintJobStateChanged(job: PrintJob) {
-            val settled = job.state == PrintJob.STATE_COMPLETED ||
-                job.state == PrintJob.STATE_CANCELLED ||
-                job.state == PrintJob.STATE_FAILED
-            if (settled) pending.remove(job.id)?.destroy()
-        }
-    }
 
     fun printHtml(activity: Context, jobName: String, html: String) {
         val webView = WebView(activity)
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 val manager = activity.getSystemService(Context.PRINT_SERVICE) as PrintManager
-                if (!listening) {
-                    manager.registerPrintJobStateChangeListener(listener)
-                    listening = true
-                }
-                val job = manager.print(
+                manager.print(
                     jobName,
-                    view.createPrintDocumentAdapter(jobName),
+                    FinishingAdapter(view.createPrintDocumentAdapter(jobName)) { view.destroy() },
                     PrintAttributes.Builder().build(),
                 )
-                pending[job.id] = view
             }
         }
         webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
@@ -76,4 +66,32 @@ object PrintUtil {
         .replace(">", "&gt;")
         .replace("\"", "&quot;")
         .replace("'", "&#39;")
+
+    private class FinishingAdapter(
+        private val delegate: PrintDocumentAdapter,
+        private val onFinish: () -> Unit,
+    ) : PrintDocumentAdapter() {
+
+        override fun onStart() = delegate.onStart()
+
+        override fun onLayout(
+            oldAttributes: PrintAttributes,
+            newAttributes: PrintAttributes,
+            cancellationSignal: CancellationSignal,
+            callback: LayoutResultCallback,
+            extras: Bundle?,
+        ) = delegate.onLayout(oldAttributes, newAttributes, cancellationSignal, callback, extras)
+
+        override fun onWrite(
+            pages: Array<out PageRange>,
+            destination: ParcelFileDescriptor,
+            cancellationSignal: CancellationSignal,
+            callback: WriteResultCallback,
+        ) = delegate.onWrite(pages, destination, cancellationSignal, callback)
+
+        override fun onFinish() {
+            delegate.onFinish()
+            onFinish()
+        }
+    }
 }
