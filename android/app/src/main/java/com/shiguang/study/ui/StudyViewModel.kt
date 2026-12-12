@@ -229,6 +229,12 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
+    fun startOne(id: String): Boolean {
+        if (_state.value.questions.none { it.id == id }) return reject("暂时没有符合条件的错题。")
+        _review.value = Session("review", listOf(id))
+        return true
+    }
+
     fun startPractice(subject: String, count: Int): Boolean {
         if (count !in 1..50) return reject("抽取题量需在 1–50 之间。")
         val pool = _state.value.questions.filter { subject.isEmpty() || it.subject == subject }

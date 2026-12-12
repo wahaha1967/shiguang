@@ -49,7 +49,12 @@ private const val MAX_IMAGE_CHARS = 2200000
 private const val MAX_IMAGE_BYTES = 8L * 1024 * 1024
 
 @Composable
-fun QuestionEditorScreen(viewModel: StudyViewModel, questionId: String?, onDone: () -> Unit) {
+fun QuestionEditorScreen(
+    viewModel: StudyViewModel,
+    questionId: String?,
+    onReview: () -> Unit,
+    onDone: () -> Unit,
+) {
     val state by viewModel.state.collectAsState()
     val existing = state.questions.find { it.id == questionId }
     val context = LocalContext.current
@@ -181,6 +186,13 @@ fun QuestionEditorScreen(viewModel: StudyViewModel, questionId: String?, onDone:
 
         if (error.isNotEmpty()) {
             Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+        }
+
+        if (existing != null) {
+            OutlinedButton(
+                onClick = { if (viewModel.startOne(existing.id)) onReview() },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("开始复习") }
         }
 
         Button(

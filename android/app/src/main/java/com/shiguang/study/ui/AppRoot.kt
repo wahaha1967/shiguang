@@ -170,6 +170,7 @@ private fun AppScaffold(viewModel: StudyViewModel) {
                 QuestionEditorScreen(
                     viewModel = viewModel,
                     questionId = entry.arguments?.getString("id"),
+                    onReview = { navController.navigate(TopLevel.REVIEW.route) },
                     onDone = { navController.popBackStack() },
                 )
             }
